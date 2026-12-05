@@ -5,7 +5,7 @@ description = "MCP Gateway: Keycloak JWT validation, token exchange, Streamable 
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.165.0",
-    "httpx>=0.28.1",
+    "httpx>=0.29.0",
     "mcp>=2.3.0,<3",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
