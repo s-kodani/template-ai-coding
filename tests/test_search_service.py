@@ -123,9 +123,11 @@ async def test_get_document_rejects_empty_id() -> None:
 
 class CountingEmbeddingClient(FakeEmbeddingClient):
     calls = 0
+    texts: list[str]
 
     async def embed(self, text: str) -> tuple[list[float], dict[str, int] | None]:
         self.calls += 1
+        self.texts = [*getattr(self, "texts", []), text]
         return await super().embed(text)
 
 
@@ -143,6 +145,7 @@ async def test_export_knowledge_returns_every_hit_with_one_embedding() -> None:
 
     assert [hit.document_id for hit in result] == [f"doc-{i}" for i in range(45)]
     assert embedding.calls == 1
+    assert embedding.texts == ["tracing"]
     assert repository.search_all_calls == 1
 
 

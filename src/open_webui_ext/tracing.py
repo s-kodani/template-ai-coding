@@ -84,7 +84,8 @@ def sanitize(value: Any) -> Any:
         return {
             key: "[redacted]"
             if any(
-                part in key.lower() for part in ("token", "authorization", "api_key", "embedding")
+                part in key.lower()
+                for part in ("token", "authorization", "api_key", "embedding", "blob")
             )
             else sanitize(item)
             for key, item in value.items()

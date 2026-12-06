@@ -27,7 +27,7 @@ Issue #167のImplementation Planと本方針（出力範囲・行数・本文列
 - xlsxはXlsxWriterで生成し、文字列を数式・URLとして解釈しない。Excelのセル上限を超える本文は切り詰める。
 - ファイルはMCP標準のEmbeddedResource（blob）で返す。Gatewayはcontent blockをそのまま中継し、allowlistに完全一致で追加する。
 - Appは、Hostが`downloadFile`を広告していれば`ui/download-file`を使い、なければiframe内のBlobと`<a download>`で保存する。
-- トレースにはファイル名・件数・サイズだけを記録し、本文とbase64を送らない。
+- トレースにはファイル名・件数・サイズだけを記録し、本文とbase64を送らない。Open WebUI拡張のTool観測でも`blob`フィールドをredactする。
 
 ## 代替案
 

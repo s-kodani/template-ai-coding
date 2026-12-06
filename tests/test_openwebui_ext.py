@@ -390,3 +390,17 @@ async def test_existing_admin_model_is_not_reconfigured_or_made_public():
         raise AssertionError("Administrator model must remain unchanged")
 
     await ensure_default_model("test-model", {}, {}, find, forbidden, forbidden)
+
+
+def test_sanitize_redacts_embedded_file_blobs() -> None:
+    from open_webui_ext import tracing
+
+    blob = "UEsDBBQ" + "A" * 2000
+    result = tracing.sanitize(
+        {"content": [{"type": "resource", "resource": {"uri": "file:///x.xlsx", "blob": blob}}]}
+    )
+
+    resource = result["content"][0]["resource"]
+    assert resource["blob"] == "[redacted]"
+    assert resource["uri"] == "file:///x.xlsx"
+    assert "UEsDBBQ" not in json.dumps(result)

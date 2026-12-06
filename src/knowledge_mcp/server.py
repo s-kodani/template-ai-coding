@@ -136,12 +136,12 @@ async def export_search_results(
         # ponytail: unbounded export assumes the small local knowledge base (O(N) search).
         # Add a row cap or async export when it outgrows the Gateway 30s timeout.
         hits = await search_service.export_knowledge(query)
+        generated_at = datetime.now(UTC)
+        data = build_workbook(query.strip(), hits, generated_at)
     except Exception as exc:  # noqa: BLE001 - return App-displayable errors
         output = {"error": str(exc)}
         record_tool_output(output)
         return output
-    generated_at = datetime.now(UTC)
-    data = build_workbook(query.strip(), hits, generated_at)
     filename = f"knowledge-search-{generated_at:%Y%m%d-%H%M%S}.xlsx"
     # Trace a summary only: the file holds full chunk bodies.
     record_tool_output({"filename": filename, "row_count": len(hits), "size_bytes": len(data)})
