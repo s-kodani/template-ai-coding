@@ -5,7 +5,7 @@ networks:
 
 services:
   langfuse-web:
-    # Next.js binds to $HOSTNAME (the container id = one network's IP); listen on all
+    # Next.js binds to $HOSTNAME (the container id, which resolves to a single network's IP); listen on all
     # networks so the published port works when observability is also attached.
     environment:
       HOSTNAME: "0.0.0.0"
