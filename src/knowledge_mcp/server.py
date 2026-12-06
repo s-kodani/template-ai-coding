@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import base64
 import os
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from importlib.resources import files
 from typing import Annotated
 
@@ -19,11 +21,14 @@ instrument_asyncpg()
 from fastmcp import FastMCP
 from fastmcp.apps import AppConfig, ResourceCSP
 from fastmcp.server.lifespan import lifespan
+from fastmcp.tools.tool import ToolResult
+from mcp.types import BlobResourceContents, EmbeddedResource, ToolAnnotations
 from pydantic import Field
 
 from knowledge_mcp.auth import build_mcp_auth, require_mcp_reader
 from knowledge_mcp.config import get_settings
 from knowledge_mcp.embedding import EmbeddingClient
+from knowledge_mcp.export import XLSX_MIME_TYPE, build_workbook
 from knowledge_mcp.repository import VectorRepository
 from knowledge_mcp.service import SearchService
 
@@ -115,6 +120,37 @@ async def get_document(document_id: str) -> dict:
     output = document.model_dump()
     record_tool_output(output)
     return output
+
+
+@mcp.tool(
+    auth=require_mcp_reader,
+    app=AppConfig(visibility=["app"]),
+    annotations=ToolAnnotations(readOnlyHint=True),
+)
+async def export_search_results(
+    query: Annotated[str, Field(description="Search text whose every hit is exported.")],
+) -> ToolResult | dict:
+    """Export every search hit with chunk content as an .xlsx file for the MCP App to download."""
+    record_tool_input({"query": query})
+    try:
+        # ponytail: unbounded export assumes the small local knowledge base (O(N) search).
+        # Add a row cap or async export when it outgrows the Gateway 30s timeout.
+        hits = await search_service.export_knowledge(query)
+    except Exception as exc:  # noqa: BLE001 - return App-displayable errors
+        output = {"error": str(exc)}
+        record_tool_output(output)
+        return output
+    generated_at = datetime.now(UTC)
+    data = build_workbook(query.strip(), hits, generated_at)
+    filename = f"knowledge-search-{generated_at:%Y%m%d-%H%M%S}.xlsx"
+    # Trace a summary only: the file holds full chunk bodies.
+    record_tool_output({"filename": filename, "row_count": len(hits), "size_bytes": len(data)})
+    resource = BlobResourceContents(
+        uri=f"file:///{filename}",
+        mimeType=XLSX_MIME_TYPE,
+        blob=base64.b64encode(data).decode(),
+    )
+    return ToolResult(content=[EmbeddedResource(type="resource", resource=resource)])
 
 
 def main() -> None:

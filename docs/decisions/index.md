@@ -16,3 +16,4 @@
 - [ADR-0014: 直結 MCP クライアントの 3LO は Keycloak AS + MCP RS](/decisions/ADR-0014-mcp-direct-three-legged-oauth.md) — 認可コード + PKCE + DCR。Gateway Token Exchange は残す
 - [ADR-0015: Open WebUIとMCP Appsによる検索UI](/decisions/ADR-0015-open-webui-mcp-apps.md) — SSOとToken Exchangeを維持するHost移行、Apps Resource、exactページ検索、限定した観測hook
 - [ADR-0016: Gateway公開側を公式SDKで新旧MCPに対応させる](/decisions/ADR-0016-gateway-sdk-dual-protocol.md) — core2026-07-28/2025-11-25と下流legacyの境界
+- [ADR-0017: MCP Appの検索結果をApp専用ToolでExcel出力する](/decisions/ADR-0017-mcp-app-excel-export.md) — 全ヒットを本文付きxlsxにするApp専用読み取りTool、XlsxWriter、Host能力に応じた保存方式

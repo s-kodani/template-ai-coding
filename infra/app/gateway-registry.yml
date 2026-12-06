@@ -19,6 +19,7 @@ gateways:
           allowed_tools:
             - search_knowledge
             - get_document
+            - export_search_results
           allowed_resources:
             - ui://knowledge/search-results.html
           required_roles:

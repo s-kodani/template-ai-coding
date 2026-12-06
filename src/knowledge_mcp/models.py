@@ -29,3 +29,7 @@ class DocumentDetail(BaseModel):
     title: str
     content: str
     source: str | None = None
+
+
+class ExportedHit(DocumentDetail):
+    similarity: float = Field(ge=-1.0, le=1.0)

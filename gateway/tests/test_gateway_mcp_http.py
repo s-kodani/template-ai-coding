@@ -509,6 +509,36 @@ def test_mcp_tools_call_keeps_original_result_and_nested_meta(
     assert seen["meta"] == {"ui": {"pagination": {"page": 2}}, "baggage": "user=1"}
 
 
+def test_mcp_tools_call_forwards_app_only_export_blob(
+    rsa_keys: tuple[object, str], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    private_key, _ = rsa_keys
+    seen: dict[str, object] = {}
+    blob = {
+        "type": "resource",
+        "resource": {
+            "uri": "file:///knowledge-search-20261206-010203.xlsx",
+            "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "blob": "UEsDBBQAAAAI",
+        },
+    }
+
+    async def caller(**kwargs: object) -> dict[str, object]:
+        seen.update(kwargs)
+        return {"content": [blob]}
+
+    client = _apps_client(private_key, monkeypatch, seen=seen, tool_caller=caller)
+    response = client.post(
+        "/mcp/knowledge",
+        headers={"Authorization": f"Bearer {_token(private_key)}"},
+        json=_rpc("tools/call", {"name": "export_search_results", "arguments": {"query": "x"}}),
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()["result"]
+    assert result["content"] == [blob]
+    assert seen["tool_name"] == "export_search_results"
+
+
 def test_mcp_resources_read_preserves_html_csp_and_uses_exchange(
     rsa_keys: tuple[object, str], monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -5,8 +5,8 @@ description: Keycloak SSO、role別MCP接続、検索結果一覧・チャンク
 tags: [open-webui, ui, mcp, mcp-apps, oauth, keycloak, gateway]
 status: stable
 generated:
-  at: "2026-11-15T05:08:38Z"
-  by: process:codex-agent
+  at: "2026-12-06T00:02:18Z"
+  by: process:claude-agent
 ---
 
 # Open WebUIとMCP Apps
@@ -26,7 +26,7 @@ generated:
 - 接続先は管理者がRegistryへ登録し、起動時に`TOOL_SERVER_CONNECTIONS`へ反映する。Open WebUIのDBに残った設定がRegistryを上書きしないよう、persistent configを無効にする。
 - 利用者による任意URL / stdio / SSE接続は提供しない。旧Chainlitの接続・切断画面や`POST|DELETE /mcp`は使わない。
 - MCP接続はOpen WebUIのバックエンドからGatewayへ行う。`system_oauth`で利用者のSSO access tokenを送り、下流MCP向けのToken ExchangeはGatewayが担う。
-- Open WebUIがLLMへ公開するfunction名は接続先IDを含むHostの名前付けになる。MCP上のツール名`search_knowledge`、`get_document`、`search_web`は維持する。
+- Open WebUIがLLMへ公開するfunction名は接続先IDを含むHostの名前付けになる。MCP上のツール名`search_knowledge`、`get_document`、`search_web`は維持する。App専用の`export_search_results`はLLMへ公開しない。
 
 ## ナレッジ検索App
 
@@ -37,9 +37,11 @@ generated:
 - 「前へ／次へ」、現在ページ、表示範囲を表示する。1ページの表示件数は5・10・20件。件数変更時は先頭へ戻り、ページ変更時には前ページの詳細選択を解除する。
 - ページ切替では`search_knowledge`へ同じ検索語と`offset`を渡す。既に受け取った最大20件だけを分割する方式ではない。総件数・総ページ数は表示しない。
 - 読込中、空結果、取得エラーを表示する。ページ取得に失敗した場合は現在の一覧を維持し、後から返った古い応答で画面を上書きしない。
+- 「Excelでダウンロード」で、App専用の`export_search_results`を呼び、検索語の全ヒットを本文付きのxlsxとして保存する。表示中のページだけではない。読込中・出力中・検索語なし・0件では押せない。失敗やキャンセルはApp内に表示し、一覧は維持する。
+- 保存は、Hostが`downloadFile`を広告していればMCP Appsの`ui/download-file`を使い、なければiframe内のBlobと`<a download>`で行う。Open WebUI v0.13.1は前者を実装していないため、`allow-downloads`付きiframeによる後者を使う。
 - 狭い画面では本文を一覧の下に配置する。キーボード操作とフォーカスを保ち、文書内容はHTMLとして実行せずテキストとして表示する。
 
-App起点のページ取得と本文取得はMCP Tool呼び出しであり、Open WebUI標準の確認ダイアログを経由する。AppにBearerやAPIキーを渡さず、外部CDNや直接のAPI接続を要求しない。App内で検索語を変更する機能は持たない。
+App起点のページ取得・本文取得・Excel出力はMCP Tool呼び出しであり、Open WebUI標準の確認ダイアログを経由する。AppにBearerやAPIキーを渡さず、外部CDNや直接のAPI接続を要求しない。App内で検索語を変更する機能は持たない。
 
 ## データと観測
 

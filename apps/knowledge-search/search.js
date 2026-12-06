@@ -22,11 +22,19 @@ function searchPage(result) {
   return value;
 }
 
-export function createSearchController(callServerTool, onChange = () => {}) {
+function exportedFile(result) {
+  if (result?.isError) payload(result);
+  const file = result?.content?.find(item => item.type === 'resource' && typeof item.resource?.blob === 'string')?.resource;
+  if (file) return file;
+  if (result?.structuredContent) payload(result);
+  throw new Error('Excelファイルを受け取れませんでした。');
+}
+
+export function createSearchController(callServerTool, onChange = () => {}, saveFile = async () => {}) {
   const state = {
     query: '', hits: [], pagination: { offset: 0, page_size: 5, has_more: false, next_offset: null },
     selected: null, detail: null, loading: true, detailLoading: false, error: null, detailError: null,
-    retryPage: null
+    retryPage: null, exporting: false, exportError: null
   };
   let searchVersion = 0;
   let detailVersion = 0;
@@ -87,5 +95,19 @@ export function createSearchController(callServerTool, onChange = () => {}) {
       if (request === detailVersion) { state.detailLoading = false; notify(); }
     }
   }
-  return { state, acceptInput, acceptResult, loadPage, selectDocument, closeDetail };
+  async function exportExcel() {
+    if (state.exporting || !state.query) return;
+    Object.assign(state, { exporting: true, exportError: null });
+    notify();
+    try {
+      const file = exportedFile(await callServerTool({ name: 'export_search_results', arguments: { query: state.query } }));
+      await saveFile(file);
+    } catch (error) {
+      state.exportError = error.message || 'Excelファイルを作成できませんでした。';
+    } finally {
+      state.exporting = false;
+      notify();
+    }
+  }
+  return { state, acceptInput, acceptResult, loadPage, selectDocument, closeDetail, exportExcel };
 }

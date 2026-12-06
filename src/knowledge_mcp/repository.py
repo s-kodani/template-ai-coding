@@ -7,7 +7,7 @@ import asyncpg
 from pgvector.asyncpg import register_vector
 
 from knowledge_mcp.chunk_ids import parent_document_id
-from knowledge_mcp.models import DocumentDetail, SearchHit
+from knowledge_mcp.models import DocumentDetail, ExportedHit, SearchHit
 
 
 class DatabaseError(Exception):
@@ -43,6 +43,38 @@ class VectorRepository:
     async def search(
         self, embedding: list[float], top_k: int, offset: int = 0
     ) -> list[SearchHit]:
+        hits: list[SearchHit] = []
+        for row in await self._ranked_rows(embedding, top_k, offset):
+            content = row["content"]
+            excerpt = content[:240] + ("..." if len(content) > 240 else "")
+            hits.append(
+                SearchHit(
+                    document_id=row["id"],
+                    title=row["title"],
+                    excerpt=excerpt,
+                    source=row["source"],
+                    similarity=float(row["similarity"]),
+                )
+            )
+        return hits
+
+    async def search_all(self, embedding: list[float]) -> list[ExportedHit]:
+        rows = await self._ranked_rows(embedding, None, 0)
+        return [
+            ExportedHit(
+                document_id=row["id"],
+                title=row["title"],
+                content=row["content"],
+                source=row["source"],
+                similarity=float(row["similarity"]),
+            )
+            for row in rows
+        ]
+
+    async def _ranked_rows(
+        self, embedding: list[float], limit: int | None, offset: int
+    ) -> list[asyncpg.Record]:
+        # LIMIT NULL returns every ranked row.
         pool = self._require_pool()
         try:
             # ponytail: exact O(N) distances prevent HNSW's scan cap truncating deep pages.
@@ -68,28 +100,14 @@ class VectorRepository:
                 ORDER BY page.distance, page.id
                 """,
                 embedding,
-                top_k,
+                limit,
                 offset,
             )
         except asyncpg.PostgresError as exc:
             raise DatabaseError(
                 "Vector search failed. Ensure pgvector is installed and documents are seeded."
             ) from exc
-
-        hits: list[SearchHit] = []
-        for row in rows:
-            content = row["content"]
-            excerpt = content[:240] + ("..." if len(content) > 240 else "")
-            hits.append(
-                SearchHit(
-                    document_id=row["id"],
-                    title=row["title"],
-                    excerpt=excerpt,
-                    source=row["source"],
-                    similarity=float(row["similarity"]),
-                )
-            )
-        return hits
+        return rows
 
     async def get_document(self, document_id: str) -> DocumentDetail | None:
         pool = self._require_pool()

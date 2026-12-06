@@ -27,6 +27,7 @@ h1 { margin: 0; font-size: 19px; line-height: 1.5; font-weight: 500; }
 .range, .toolbar label { color: var(--muted); font-size: 12px; }
 .range { font-variant-numeric: tabular-nums; }
 .toolbar label { display: flex; align-items: center; gap: 7px; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); padding: 6px 24px 6px 9px; border-radius: 7px; }
 .columns { display: grid; grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .results { min-width: 0; }
@@ -53,8 +54,8 @@ button { font: inherit; cursor: pointer; }
 .detail-body { font-size: 13px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
 .detail-empty, .empty { color: var(--muted); font-size: 12px; text-align: center; padding: 38px 0; margin: 0; }
 .pagination { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 17px; }
-.pagination button, .retry { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; font-size: 12px; }
-.pagination button:not(:disabled):hover, .retry:hover { background: var(--soft); }
+.pagination button, .retry, .export { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; font-size: 12px; }
+.pagination button:not(:disabled):hover, .retry:hover, .export:not(:disabled):hover { background: var(--soft); }
 button:disabled { opacity: .4; cursor: default; }
 .pagination .next:not(:disabled) { background: var(--button); border-color: var(--button); color: var(--button-ink); }
 #page-label { color: var(--muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -70,6 +71,6 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--blue); out
 }
 @media (pointer: coarse) {
   .title { min-height: 44px; }
-  .pagination button, select, .close, .retry { min-height: 44px; min-width: 44px; }
+  .pagination button, select, .close, .retry, .export { min-height: 44px; min-width: 44px; }
   select { font-size: 16px; }
 }

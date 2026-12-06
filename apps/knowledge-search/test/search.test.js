@@ -121,3 +121,53 @@ test('retry repeats the failed target page rather than refreshing the old page',
   await search.loadPage(5, 10);
   assert.deepEqual(search.state.retryPage, { offset: 5, pageSize: 10 });
 });
+
+const xlsx = { uri: 'file:///knowledge-search-20261206-010203.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', blob: 'UEsDBA==' };
+
+test('excel export requests every hit for the current query and saves the returned file', async () => {
+  const calls = [];
+  const saved = [];
+  const search = createSearchController(async request => { calls.push(request); return { content: [{ type: 'resource', resource: xlsx }] }; }, () => {}, async resource => { saved.push(resource); });
+  search.acceptResult(page());
+  await search.exportExcel();
+  assert.deepEqual(calls, [{ name: 'export_search_results', arguments: { query: 'tracing' } }]);
+  assert.deepEqual(saved, [xlsx]);
+  assert.equal(search.state.exporting, false);
+  assert.equal(search.state.exportError, null);
+});
+
+test('excel export failures are visible and keep the displayed page', async () => {
+  for (const [response, message] of [
+    [{ structuredContent: { error: 'embedding failed' } }, 'embedding failed'],
+    [{ isError: true, content: [{ type: 'text', text: 'Tool call cancelled' }] }, 'Tool call cancelled'],
+    [{ content: [{ type: 'text', text: 'no file' }] }, 'Excelファイルを受け取れませんでした。']
+  ]) {
+    const search = createSearchController(async () => response, () => {}, async () => { throw new Error('unexpected save'); });
+    search.acceptResult(page());
+    await search.exportExcel();
+    assert.equal(search.state.exportError, message);
+    assert.equal(search.state.exporting, false);
+    assert.equal(search.state.hits[0].document_id, 'a');
+  }
+});
+
+test('excel export surfaces a rejected save', async () => {
+  const search = createSearchController(async () => ({ content: [{ type: 'resource', resource: xlsx }] }), () => {}, async () => { throw new Error('ダウンロードがキャンセルされました。'); });
+  search.acceptResult(page());
+  await search.exportExcel();
+  assert.equal(search.state.exportError, 'ダウンロードがキャンセルされました。');
+});
+
+test('excel export ignores repeated clicks while a file is being prepared', async () => {
+  const pending = deferred();
+  let calls = 0;
+  const search = createSearchController(() => { calls++; return pending.promise; }, () => {}, async () => {});
+  search.acceptResult(page());
+  const first = search.exportExcel();
+  await search.exportExcel();
+  assert.equal(calls, 1);
+  assert.equal(search.state.exporting, true);
+  pending.resolve({ content: [{ type: 'resource', resource: xlsx }] });
+  await first;
+  assert.equal(search.state.exporting, false);
+});

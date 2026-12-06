@@ -5,8 +5,8 @@ description: pgvector上のプロトコル非依存検索、安定した順位�
 tags: [backend, pgvector, search, pagination]
 status: stable
 generated:
-  at: "2026-11-14T11:36:15Z"
-  by: process:codex-agent
+  at: "2026-12-06T00:02:18Z"
+  by: process:claude-agent
 ---
 
 # 検索バックエンド
@@ -28,6 +28,8 @@ generated:
 `VectorRepository.search`は距離だけをMATERIALIZED CTEで計算し、`ORDER BY distance, id LIMIT ... OFFSET ...`でページを選んでから本文を読み込む。HNSW indexはDBに残すが、現行のページ検索はexact距離順位を使う。HNSWの既定探索候補数によって40件程度より深いページが途中終了する問題を避けるためである。
 
 各ページでクエリembeddingとO(N)の距離計算が発生する。ローカル検証用の小規模ナレッジを対象とし、大規模データ向けの候補キャッシュや索引ベースのページ取得は実装していない。総件数・関連度閾値・総ページ数は導入しない。
+
+Excel出力の`SearchService.export_knowledge`はembeddingを1回だけ生成し、`VectorRepository.search_all`が同じSQLを`LIMIT NULL`で実行して全ヒットを本文付きで返す。xlsx生成は`src/knowledge_mcp/export.py`（XlsxWriter）。行数上限はなく、同じ小規模ナレッジ前提に依存する。Gatewayの30秒やOpen WebUIのApp RPC 60秒を超える規模では、行数上限か非同期出力を検討する。
 
 順序の同点はUUIDで解消する。同時Ingest・削除中はページ間でデータが変化し得る。検索全体のスナップショットやサーバー側cursor storeは保持しない。
 
