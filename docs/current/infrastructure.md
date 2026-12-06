@@ -5,7 +5,7 @@ description: Open WebUI、MCP Apps、Keycloak、Gateway、FastMCP、pgvector、L
 tags: [docker, open-webui, mcp-apps, langfuse, langflow, postgres, keycloak, gateway, ci, devsecops]
 status: stable
 generated:
-  at: "2026-12-06T01:45:30Z"
+  at: "2026-12-06T04:26:48Z"
   by: process:claude-agent
 ---
 
@@ -19,7 +19,7 @@ generated:
 | アプリ | `infra/app/compose.yml` | Open WebUI、FastMCP、Gateway、pgvector、Keycloakと認証設定同期 |
 | Langflow（任意） | `infra/langflow/compose.yml` | Ingest sidecar。既定の`up`には含めない |
 
-アプリとLangfuseは`observability`を共有する。Open WebUIとMCPサーバーは`langfuse_default`にも接続し、`langfuse-web:3000`へトレースを送る。Langflowは独立ネットワークに置く。
+アプリとLangfuseは`observability`を共有する。`langfuse-web`はNext.jsが`HOSTNAME`の値で待ち受けるため、`infra/langfuse/network.yml`で`HOSTNAME=0.0.0.0`とし、両ネットワークで待ち受ける。これがないとホストの`localhost:3000`が`observability`側へ転送されて接続を拒否される。この設定により、`langfuse-web:3000`には`observability`上のアプリコンテナからも到達できる（APIはキー、UIはログインが必要）。Open WebUIとMCPサーバーは`langfuse_default`にも接続し、`langfuse-web:3000`へトレースを送る。Langflowは独立ネットワークに置く。
 
 | サービス | ホスト側ポート |
 |---|---|

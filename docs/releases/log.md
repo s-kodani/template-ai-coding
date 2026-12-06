@@ -2,6 +2,8 @@
 
 ## v?.?.? (未確定)
 
+- **Fixed**: ホストからLangfuse UI（`localhost:3000`）に接続できない問題を修正。`langfuse-web`を全ネットワークで待ち受けさせ、`observability`へ転送された接続が拒否されないようにした（[インフラ](/current/infrastructure.md)）。
+
 - **Changed**: LangfuseのClickHouse内部診断ログにTTLを付けた。`trace_log`は1日、`text_log`など主要な`system.*_log`は3日で削除し、ローカル環境でディスクを使い切らないようにする。Langfuseのトレースは対象外（[インフラ](/current/infrastructure.md)）。
 
 - **Added**: MCP Appに「Excelでダウンロード」を追加。App専用の読み取りTool `export_search_results`が検索語の全ヒットを本文付きのxlsxにし、確認1回で保存できる（[UI](/current/features/ui.md)、[API](/current/features/api.md)、[ADR-0017](/decisions/ADR-0017-mcp-app-excel-export.md)）。
