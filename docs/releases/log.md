@@ -2,6 +2,8 @@
 
 ## v?.?.? (未確定)
 
+- **Changed**: LangfuseのClickHouse内部診断ログ（`system.*_log`）にTTLを付けた。`trace_log`は1日、そのほかは3日で削除し、ローカル環境でディスクを使い切らないようにする。Langfuseのトレースは対象外（[インフラ](/current/infrastructure.md)）。
+
 - **Added**: MCP Appに「Excelでダウンロード」を追加。App専用の読み取りTool `export_search_results`が検索語の全ヒットを本文付きのxlsxにし、確認1回で保存できる（[UI](/current/features/ui.md)、[API](/current/features/api.md)、[ADR-0017](/decisions/ADR-0017-mcp-app-excel-export.md)）。
 
 - **Fixed**: Open WebUIをv0.13.1へ更新し、応答ストリーミング中に同じMCP Appが繰り返し再読み込みされる問題を解消。OAuth保存retryとトレースhookを維持し、更新前backupと上流DB migrationの手順を明記した（[UI](/current/features/ui.md)、[インフラ](/current/infrastructure.md)）。
