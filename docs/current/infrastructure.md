@@ -112,7 +112,7 @@ Langflow UIはhttp://localhost:7860、Collectionは専用Postgresの`langflow_ve
 
 Langfuse初回サインアップ後にAPIキーを作成し、ルート`.env`へ`LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY`を設定する。`infra/langfuse/.env`の`ENCRYPTION_KEY`は64文字hexを使う。キー未設定時は観測をno-opにする。
 
-LangfuseのClickHouseは`infra/langfuse/network.yml`で`infra/langfuse/clickhouse/system-log-ttl.xml`をconfig.dへmountし、ClickHouse内部の診断ログ（`system.*_log`）にTTLを付ける。`trace_log`は1日、そのほかは3日で削除する。Langfuseのトレース本体（`default`データベース）は対象外。上流からコピーした`docker-compose.yml`は変更しない。既存volumeでは、ClickHouseが定義の異なる旧ログテーブルを`*_log_0`等へ退避して作り直すため、退避済みテーブルは必要に応じて手動で削除する。
+LangfuseのClickHouseは`infra/langfuse/network.yml`で`infra/langfuse/clickhouse/system-log-ttl.xml`をconfig.dへmountし、ClickHouse内部の診断ログにTTLを付ける。`system.trace_log`は1日、`text_log`・`query_log`・`part_log`・`metric_log`・`asynchronous_metric_log`・`processors_profile_log`・`error_log`は3日で削除する。`opentelemetry_span_log`は既定で`engine`が指定され`ttl`を併用できないため対象外（小容量）。Langfuseのトレース本体（`default`データベース）は対象外。上流からコピーした`docker-compose.yml`は変更しない。既存volumeでは、ClickHouseが定義の異なる旧ログテーブルを`*_log_0`等へ退避して作り直すため、退避済みテーブルは必要に応じて手動で削除する。
 
 `service.name`は`open-webui`、`knowledge-mcp`、`web-search-mcp`。environment / releaseは`LANGFUSE_TRACING_ENVIRONMENT` / `LANGFUSE_RELEASE`。観測単位と秘匿ルールの正本は[トレーシング](/current/features/tracing.md)。
 
