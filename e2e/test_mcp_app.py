@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import zipfile
 from collections.abc import Callable
 
 from conftest import send_chat
@@ -175,3 +176,43 @@ def test_mcp_app_shows_chunk_detail_and_pages_on_the_server(
         expect(app.locator("#page-label")).to_have_text("1ページ目")
         if not result["pagination"]["has_more"]:
             expect(app.get_by_role("button", name="次へ ›", exact=True)).to_be_disabled()
+
+
+def test_mcp_app_downloads_every_hit_as_excel(
+    logged_in_dev: Page,
+    openai_api_key: str,
+) -> None:
+    del openai_api_key
+    page = logged_in_dev
+    send_chat(
+        page,
+        "search_knowledge を query='Architecture Overview', top_k=1, offset=0 で1回実行し、"
+        "検索結果を表示してください。get_document は実行しないでください。",
+    )
+    app = page.frame_locator('iframe[title="search_knowledge"]').last
+    expect(app.locator("#results > li")).to_have_count(1, timeout=60_000)
+    first_id = app.locator(".title").first.get_attribute("data-document-id")
+    button = app.get_by_role("button", name="Excelでダウンロード")
+    expect(button).to_be_enabled()
+
+    button.click()
+    dialog = page.get_by_role("dialog", name=re.compile("Tool call|ツール呼び出し", re.IGNORECASE))
+    expect(dialog).to_be_visible(timeout=15_000)
+    expect(dialog).to_contain_text("export_search_results")
+    with page.expect_download(timeout=90_000) as download_info:
+        dialog.get_by_role("button", name=re.compile(r"^(Confirm|確認|承認)$")).click()
+    download = download_info.value
+
+    assert re.fullmatch(r"knowledge-search-\d{8}-\d{6}\.xlsx", download.suggested_filename)
+    with zipfile.ZipFile(download.path()) as archive:
+        sheet = archive.read("xl/worksheets/sheet1.xml").decode()
+        strings = archive.read("xl/sharedStrings.xml").decode()
+    assert "Architecture Overview" in strings
+    assert "<f>" not in sheet
+    # Every hit is exported, not only the displayed page of one.
+    assert len(re.findall(r'<row r="', sheet)) > 4 + 1
+    first_row = re.search(r'<row r="5".*?</row>', sheet).group(0)
+    shared = re.findall(r"<si><t[^>]*>(.*?)</t></si>", strings)
+    first_row_strings = [shared[int(i)] for i in re.findall(r't="s"><v>(\d+)</v>', first_row)]
+    assert first_id in first_row_strings
+    expect(app.locator("#export-error")).to_be_hidden()

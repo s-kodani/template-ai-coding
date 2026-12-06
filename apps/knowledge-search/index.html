@@ -16,9 +16,13 @@
   <div class="content">
     <div class="toolbar">
       <span id="range" class="range" aria-live="polite">検索中…</span>
-      <label>表示件数 <select id="page-size" aria-label="1ページの表示件数"><option value="5">5件</option><option value="10">10件</option><option value="20">20件</option></select></label>
+      <div class="actions">
+        <label>表示件数 <select id="page-size" aria-label="1ページの表示件数"><option value="5">5件</option><option value="10">10件</option><option value="20">20件</option></select></label>
+        <button id="export" type="button" class="export">Excelでダウンロード</button>
+      </div>
     </div>
     <div id="error" class="error" role="alert" hidden></div>
+    <div id="export-error" class="error" role="alert" hidden></div>
     <div class="columns">
       <section class="results" aria-label="類似度順の検索結果">
         <ol id="results" class="list"></ol>

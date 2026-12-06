@@ -5,8 +5,8 @@ description: ベクトル検索のページ取得、チャンク本文、Web検�
 tags: [mcp, api, mcp-apps, pagination]
 status: stable
 generated:
-  at: "2026-11-15T03:51:08Z"
-  by: process:codex-agent
+  at: "2026-12-06T00:02:18Z"
+  by: process:claude-agent
 ---
 
 # MCP Tool・Apps Resource契約
@@ -59,13 +59,22 @@ Gateway JWTは`aud=mcp-gateway`、`azp=open-webui`。Gatewayはホストポー�
 
 検索順位はexact cosine距離とチャンクUUIDで安定させる。ページごとにembedding APIと距離計算を行うため、計算量と運用上の上限は[バックエンド](/current/features/backend.md)を参照。
 
-Tool定義に`_meta.ui.resourceUri=ui://knowledge/search-results.html`を設定する。Appも同じToolをHost経由で呼び、ページを取得する。
+Tool定義に`_meta.ui.resourceUri=ui://knowledge/search-results.html`を設定する。Appも同じToolをHost経由で呼び、ページを取得する。Excel出力はApp専用の`export_search_results`が担う。
 
 ## `get_document`
 
 引数`document_id: string`にhitのチャンクUUIDを渡す。戻り値は`document_id`、`title`、`content`、`source`。見つからない場合は`error`を返す。親文書の全文結合はしない。
 
 このToolはモデルとAppの両方が利用する。本文を画面に表示する一方、トレースへ送る本文はtruncateする（[トレーシング](/current/features/tracing.md)）。
+
+## `export_search_results`
+
+引数`query: string`（空不可）。検索語の全ヒット（embeddingを持つ全チャンク）を`search_knowledge`と同じexact順位で取得し、本文付きのxlsxを返す。行数上限はなく、小規模ローカルKBを前提とする（[バックエンド](/current/features/backend.md)）。
+
+- Tool定義は`_meta.ui.visibility=["app"]`と`annotations.readOnlyHint=true`を持つ。モデルのTool一覧には出ず、MCP AppだけがHost経由で呼ぶ。
+- 成功時の`content`は1件のEmbeddedResource。`uri`は`file:///knowledge-search-YYYYMMDD-HHMMSS.xlsx`（UTC）、`mimeType`は`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`、`blob`はbase64。
+- シートは検索語・出力日時（UTC）の行と、順位・類似度・タイトル・出典・document_id・本文の列を持つ。文字列は数式・URLとして解釈しない。Excelのセル上限（32,767文字）を超える本文は末尾を「…（切り詰め）」にする。
+- 失敗時は他のToolと同じく`error`を返す。
 
 ## `search_web`（web-search-mcp）
 

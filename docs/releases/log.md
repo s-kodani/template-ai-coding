@@ -2,6 +2,10 @@
 
 ## v?.?.? (未確定)
 
+- **Changed**: LangfuseのClickHouse内部診断ログにTTLを付けた。`trace_log`は1日、`text_log`など主要な`system.*_log`は3日で削除し、ローカル環境でディスクを使い切らないようにする。Langfuseのトレースは対象外（[インフラ](/current/infrastructure.md)）。
+
+- **Added**: MCP Appに「Excelでダウンロード」を追加。App専用の読み取りTool `export_search_results`が検索語の全ヒットを本文付きのxlsxにし、確認1回で保存できる（[UI](/current/features/ui.md)、[API](/current/features/api.md)、[ADR-0017](/decisions/ADR-0017-mcp-app-excel-export.md)）。
+
 - **Fixed**: Open WebUIをv0.13.1へ更新し、応答ストリーミング中に同じMCP Appが繰り返し再読み込みされる問題を解消。OAuth保存retryとトレースhookを維持し、更新前backupと上流DB migrationの手順を明記した（[UI](/current/features/ui.md)、[インフラ](/current/infrastructure.md)）。
 
 - **Changed**: Gateway公開側を公式Python MCP SDKへ移し、core2026-07-28と従来2025-11-25に対応。下流FastMCP・Token Exchange・MCP Appsを維持し、MCPエラーをSDKのJSON-RPC形式へ移した（[API](/current/features/api.md)、[ADR-0016](/decisions/ADR-0016-gateway-sdk-dual-protocol.md)）。

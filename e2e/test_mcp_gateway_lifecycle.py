@@ -13,6 +13,7 @@ def test_dev_discovers_both_gateway_mcps(logged_in_dev: Page, webui_url: str) ->
     }
     knowledge = tool_specs(logged_in_dev, webui_url, KNOWLEDGE)
     assert knowledge.status == 200
+    # Model-facing specs exclude the App-only export_search_results tool.
     assert {tool["name"] for tool in knowledge.json()["specs"]} == {
         "search_knowledge", "get_document",
     }

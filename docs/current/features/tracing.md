@@ -5,8 +5,8 @@ description: Open WebUIの限定hookとFastMCPによる1ターン1trace、MCP _m
 tags: [langfuse, tracing, otel, mcp, mcp-apps, open-webui]
 status: stable
 generated:
-  at: "2026-11-15T05:08:38Z"
-  by: process:codex-agent
+  at: "2026-12-06T00:02:18Z"
+  by: process:claude-agent
 ---
 
 # Langfuse OTELトレーシング
@@ -70,8 +70,9 @@ MCP `_meta`には`traceparent`、存在時の`tracestate`、`baggage`を注入�
 ## 秘匿とexport
 
 - APIキー、access / refresh token、Authorization、embeddingの値をspanへ記録しない。
-- Open WebUI拡張は`_meta`を出力観測から除き、token / API key / embedding関連フィールドをredactする。長い文字列は500文字でtruncateし、Tool結果のJSON text内もsanitizeする。
+- Open WebUI拡張は`_meta`を出力観測から除き、token / API key / embedding / blob関連フィールドをredactする。長い文字列は500文字でtruncateし、Tool結果のJSON text内もsanitizeする。
 - MCP側の`get_document.content`は先頭500文字にtruncateする。UIに渡す本文は、このトレース用truncateとは別に保持する。
+- `export_search_results`はTool出力としてファイル名・件数・サイズだけを記録し、本文とxlsxのbase64を送らない。Open WebUI拡張のTool観測は`blob`フィールドもredactする。
 - user識別にメールアドレスをtrace metadataへ載せない。
 - MCP側Langfuse exporterは`fastmcp`と`opentelemetry.instrumentation.asyncpg`を追加許可し、不要なHTTPクライアントspanを送らない。
 - Open WebUIのMCP SDK 2.3.0はCLIENT spanのIDを送信`_meta`へ注入するため、親を持つ`mcp-python-sdk` spanも公開`should_export_span`で出力する。標準フィルターだけでは下流の親IDが欠落する。SDK spanの属性はMCP methodとJSON-RPC request IDで、引数・結果・HTMLは含まない。独立したinitialize spanは出力しない。
