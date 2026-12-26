@@ -2,6 +2,8 @@
 
 ## v?.?.? (未確定)
 
+- **Changed**: Dockerの起動時にLangfuseのコンテナが自動起動しないようにした。使うときは`make -C infra langfuse-up`（または`up`）で起動する。設定は次回の`langfuse-up`でコンテナが再作成されたときに反映される（[インフラ](/current/infrastructure.md)）。
+
 - **Fixed**: Open WebUI imageのTrivy HIGH 2件を修正するため、pypdfを7.2.0（CVE-2026-150312）、transformersを5.25.0（CVE-2026-145808）へ更新した。transformersの要求に合わせ、huggingface-hub 2.8.0、tokenizers 0.23.3、kernels 0.19.3、tomlkit 0.15.3も固定した（[インフラ](/current/infrastructure.md)）。
 
 - **Fixed**: ホストからLangfuse UI（`localhost:3000`）に接続できない問題を修正。`langfuse-web`を全ネットワークで待ち受けさせ、`observability`へ転送された接続が拒否されないようにした（[インフラ](/current/infrastructure.md)）。
