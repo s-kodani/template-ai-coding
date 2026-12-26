@@ -5,7 +5,7 @@ description: Open WebUI、MCP Apps、Keycloak、Gateway、FastMCP、pgvector、L
 tags: [docker, open-webui, mcp-apps, langfuse, langflow, postgres, keycloak, gateway, ci, devsecops]
 status: stable
 generated:
-  at: "2026-12-26T04:01:11Z"
+  at: "2026-12-26T04:11:34Z"
   by: process:claude-agent
 ---
 
@@ -41,7 +41,7 @@ make -C infra seed
 
 `app-up`は`docker compose up --build --wait`で各サービスのhealthcheckを待つ。Open WebUIのready判定は`/ready`。Keycloak ready後に`keycloak-sync`が専用client / scopeを同期し、完了してからUIを起動する。
 
-Open WebUIは`ghcr.io/open-webui/open-webui:v0.13.1`ベースの派生イメージ。OS修正パッケージを更新し、Pythonは`open-webui-security-requirements.txt`と`open-webui-otel-requirements.txt`で指定した修正版・互換性に必要な依存だけを更新する。他の上流依存はconstraintsで保持し、Langfuse 4.15.1を導入する。PyTorchは公式CPU indexからtorch / torchaudio 2.10.0、torchvision 0.25.0を揃え、CUDA依存を追加しない。`pip check`と5ファイルのhash検査付きOAuth・観測パッチをbuild gateにする。native OTELは無効。上流更新時は同じgateと回帰テストを再検証する。
+Open WebUIは`ghcr.io/open-webui/open-webui:v0.13.1`ベースの派生イメージ。OS修正パッケージを更新し、Pythonは`open-webui-security-requirements.txt`と`open-webui-otel-requirements.txt`で指定した修正版・互換性に必要な依存だけを更新する。transformersの修正版が要求するhuggingface-hub 2.x、tokenizers、kernels、tomlkitも同じファイルで固定する。他の上流依存はconstraintsで保持し、Langfuse 4.15.1を導入する。PyTorchは公式CPU indexからtorch / torchaudio 2.10.0、torchvision 0.25.0を揃え、CUDA依存を追加しない。`pip check`と5ファイルのhash検査付きOAuth・観測パッチをbuild gateにする。native OTELは無効。上流更新時は同じgateと回帰テストを再検証する。
 
 MCP AppはNode 22 build stageでplain JavaScriptと公式Apps SDKをbundleし、`src/knowledge_mcp/static/search-results.html`をPython runtimeへ含める。ソース変更後のローカル生成は次を実行する。
 
