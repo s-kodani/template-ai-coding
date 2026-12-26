@@ -2,6 +2,8 @@
 
 ## v?.?.? (未確定)
 
+- **Changed**: Dockerの起動時にLangfuseのコンテナが自動起動しないようにした。使うときは`make -C infra langfuse-up`（または`up`）で起動する。設定は次回の`langfuse-up`でコンテナが再作成されたときに反映される（[インフラ](/current/infrastructure.md)）。
+
 - **Fixed**: ホストからLangfuse UI（`localhost:3000`）に接続できない問題を修正。`langfuse-web`を全ネットワークで待ち受けさせ、`observability`へ転送された接続が拒否されないようにした（[インフラ](/current/infrastructure.md)）。
 
 - **Changed**: LangfuseのClickHouse内部診断ログにTTLを付けた。`trace_log`は1日、`text_log`など主要な`system.*_log`は3日で削除し、ローカル環境でディスクを使い切らないようにする。Langfuseのトレースは対象外（[インフラ](/current/infrastructure.md)）。

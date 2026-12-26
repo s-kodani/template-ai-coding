@@ -5,7 +5,7 @@ description: Open WebUI、MCP Apps、Keycloak、Gateway、FastMCP、pgvector、L
 tags: [docker, open-webui, mcp-apps, langfuse, langflow, postgres, keycloak, gateway, ci, devsecops]
 status: stable
 generated:
-  at: "2026-12-06T04:26:48Z"
+  at: "2026-12-26T04:01:11Z"
   by: process:claude-agent
 ---
 
@@ -111,6 +111,8 @@ Langflow UIはhttp://localhost:7860、Collectionは専用Postgresの`langflow_ve
 ## トレース設定と手動確認
 
 Langfuse初回サインアップ後にAPIキーを作成し、ルート`.env`へ`LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY`を設定する。`infra/langfuse/.env`の`ENCRYPTION_KEY`は64文字hexを使う。キー未設定時は観測をno-opにする。
+
+Langfuseの全サービスは`infra/langfuse/network.yml`で`restart: "no"`とし、上流の`restart: always`を打ち消す。Dockerを起動しても自動では立ち上がらず、クラッシュ時も自動復帰しないため、使うときは`make -C infra langfuse-up`（または`up`）で起動する。
 
 LangfuseのClickHouseは`infra/langfuse/network.yml`で`infra/langfuse/clickhouse/system-log-ttl.xml`をconfig.dへmountし、ClickHouse内部の診断ログにTTLを付ける。`system.trace_log`は1日、`text_log`・`query_log`・`part_log`・`metric_log`・`asynchronous_metric_log`・`processors_profile_log`・`error_log`は3日で削除する。`opentelemetry_span_log`は既定で`engine`が指定され`ttl`を併用できないため対象外（小容量）。Langfuseのトレース本体（`default`データベース）は対象外。上流からコピーした`docker-compose.yml`は変更しない。既存volumeでは、ClickHouseが定義の異なる旧ログテーブルを`*_log_0`等へ退避して作り直すため、退避済みテーブルは必要に応じて手動で削除する。
 
