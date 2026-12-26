@@ -2,6 +2,8 @@
 
 ## v?.?.? (未確定)
 
+- **Fixed**: Open WebUI imageのTrivy HIGH 2件を修正するため、pypdfを7.2.0（CVE-2026-150312）、transformersを5.25.0（CVE-2026-145808）へ更新した。transformersの要求に合わせ、huggingface-hub 2.8.0、tokenizers 0.23.3、kernels 0.19.3、tomlkit 0.15.3も固定した（[インフラ](/current/infrastructure.md)）。
+
 - **Fixed**: ホストからLangfuse UI（`localhost:3000`）に接続できない問題を修正。`langfuse-web`を全ネットワークで待ち受けさせ、`observability`へ転送された接続が拒否されないようにした（[インフラ](/current/infrastructure.md)）。
 
 - **Changed**: LangfuseのClickHouse内部診断ログにTTLを付けた。`trace_log`は1日、`text_log`など主要な`system.*_log`は3日で削除し、ローカル環境でディスクを使い切らないようにする。Langfuseのトレースは対象外（[インフラ](/current/infrastructure.md)）。
