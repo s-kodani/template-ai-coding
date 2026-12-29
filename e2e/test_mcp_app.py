@@ -61,6 +61,18 @@ def _check_streaming_app(page: Page, *, on_app_ready: Callable[[], None] | None 
     page.locator("#send-message-button").click()
     expect(replies).to_have_count(before + 1, timeout=120_000)
     reply = replies.last
+    # Open WebUI regroups consecutive tool calls and remounts their Apps, and the model may
+    # call more than one. Answer text after the App ends that grouping, so take the baseline then.
+    page.wait_for_function(
+        """reply => {
+            const app = reply.querySelector('iframe[title="search_knowledge"]');
+            return !!app && [...reply.querySelectorAll('.markdown-prose')].some(text =>
+                app.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING
+                && text.textContent.trim());
+        }""",
+        arg=reply.element_handle(),
+        timeout=60_000,
+    )
     frame = reply.locator('iframe[title="search_knowledge"]').first
     expect(frame).to_have_count(1, timeout=60_000)
     expect(frame).to_be_visible(timeout=60_000)

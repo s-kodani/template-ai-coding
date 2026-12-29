@@ -5,7 +5,7 @@ description: Keycloak SSO、role別MCP接続、検索結果一覧・チャンク
 tags: [open-webui, ui, mcp, mcp-apps, oauth, keycloak, gateway]
 status: stable
 generated:
-  at: "2026-12-06T00:02:18Z"
+  at: "2026-12-29T11:10:40Z"
   by: process:claude-agent
 ---
 
@@ -30,7 +30,7 @@ generated:
 
 ## ナレッジ検索App
 
-`search_knowledge`の結果に関連付いた`ui://knowledge/search-results.html`を、Hostが認証付きで読み取り、sandboxed iframeに表示する。周囲の応答テキストがストリーミング更新されても、同じAppのiframeと表示状態を維持し、UI Resourceを繰り返し再取得しない。新規チャットを保存済みチャットの画面へ切り替える際には、Appを一度読み直す場合がある。
+`search_knowledge`の結果に関連付いた`ui://knowledge/search-results.html`を、Hostが認証付きで読み取り、sandboxed iframeに表示する。周囲の応答テキストがストリーミング更新されても、同じAppのiframeと表示状態を維持し、UI Resourceを繰り返し再取得しない。ただし、回答文を挟まずに別のツール呼び出しや推論などの項目が続くと、Open WebUIが表示を1つのグループにまとめ直してAppを作り直すため、Appのページ位置や開いた本文は初期状態に戻る。新規チャットを保存済みチャットの画面へ切り替える際には、Appを一度読み直す場合がある。
 
 - 類似度順の順位、タイトル、抜粋、出典、類似度を一覧表示する。類似度は確率や正解率ではない。
 - タイトル選択で既存の`get_document`をHost経由で呼び、同じApp内にチャンク本文を表示する。原本全体を結合しない。

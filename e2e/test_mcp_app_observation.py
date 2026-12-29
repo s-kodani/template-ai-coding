@@ -12,6 +12,7 @@ from test_mcp_app import _check_streaming_app
         ("another-app", None),
         ("another-app-same-reply", None),
         ("initial-apps", None),
+        ("regroup-before-answer", None),
         ("refetch", "resource"),
         ("refetch-with-another-app", "resource"),
         ("replace", "App"),
@@ -61,6 +62,20 @@ def test_streaming_observer_distinguishes_app_lifetimes(
             if (++turns === 1) return;
             const frame = mount(reply);
             if (window.scenario === 'initial-apps') mount(reply);
+            const answer = document.createElement('div');
+            answer.className = 'markdown-prose';
+            if (window.scenario === 'regroup-before-answer') {
+              // Consecutive tool calls regroup the block and remount its App before any answer text.
+              setTimeout(() => {
+                frame.parentElement.remove();
+                mount(reply);
+                answer.textContent = 'Answer';
+                reply.append(answer);
+              }, 1500);
+            } else {
+              answer.textContent = 'Answer';
+              reply.append(answer);
+            }
             document.getElementById('stop').style.display = 'block';
             let updates = 0;
             window.startScenario = () => { const timer = setInterval(() => {
